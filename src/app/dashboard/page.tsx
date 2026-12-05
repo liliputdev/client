@@ -8,7 +8,6 @@ import {
   Clock3,
   Scissors,
   UserRound,
-  LogOut,
   RefreshCw,
   XCircle,
   CheckCircle2,
@@ -16,7 +15,6 @@ import {
   Loader2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { signOut } from "@/lib/auth-client";
 import api from "@/lib/api";
 
 type Service = {
@@ -107,14 +105,6 @@ export default function CustomerDashboard() {
     }
   };
 
-  const handleLogout = async () => {
-    try {
-      await signOut();
-    } finally {
-      router.replace("/signin");
-    }
-  };
-
   const pendingCount = appointments.filter(
     (item) => item.status === "pending"
   ).length;
@@ -158,40 +148,18 @@ export default function CustomerDashboard() {
 
   return (
     <main className="min-h-screen bg-[#F6F8FC] text-slate-800">
-      <header className="border-b border-slate-100 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
-          <Link href="/" className="text-2xl font-bold tracking-tight text-[#1765D1]">
-            Salonbook
-          </Link>
-
-          <nav className="flex items-center gap-5 text-sm font-medium">
-            <Link href="/dashboard" className="text-blue-600">
-              Dashboard
-            </Link>
-            <Link href="/profile" className="text-slate-600 hover:text-blue-600">
-              My Profile
-            </Link>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 text-slate-600 hover:text-red-600"
-            >
-              <LogOut size={17} />
-              <span className="hidden sm:inline">Logout</span>
-            </button>
-          </nav>
-        </div>
-      </header>
-
       <div className="mx-auto max-w-7xl px-5 py-10 lg:px-8">
         <section className="mb-9">
           <p className="mb-2 text-sm font-medium text-blue-600">
             CUSTOMER DASHBOARD
           </p>
+
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold tracking-tight text-slate-900">
                 Welcome back, {customer?.name || "Customer"}!
               </h1>
+
               <p className="mt-2 text-slate-500">
                 Manage your appointments and salon experience.
               </p>
@@ -209,6 +177,7 @@ export default function CustomerDashboard() {
         {error && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             {error}
+
             <button
               onClick={loadDashboard}
               className="ml-3 font-semibold underline"
@@ -225,18 +194,21 @@ export default function CustomerDashboard() {
             icon={<CalendarDays size={22} />}
             color="blue"
           />
+
           <StatCard
             title="Pending Requests"
             value={pendingCount}
             icon={<Clock3 size={22} />}
             color="amber"
           />
+
           <StatCard
             title="Confirmed"
             value={confirmedCount}
             icon={<CheckCircle2 size={22} />}
             color="green"
           />
+
           <StatCard
             title="Total Paid"
             value={formatPrice(totalSpent)}
@@ -251,6 +223,7 @@ export default function CustomerDashboard() {
               <h2 className="text-lg font-bold text-slate-900">
                 My Appointments
               </h2>
+
               <p className="mt-1 text-sm text-slate-500">
                 Track and manage your bookings.
               </p>
@@ -270,12 +243,15 @@ export default function CustomerDashboard() {
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600">
                 <Scissors size={25} />
               </div>
+
               <h3 className="font-semibold text-slate-900">
                 No appointments yet
               </h3>
+
               <p className="mt-2 text-sm text-slate-500">
                 Your bookings will appear here.
               </p>
+
               <Link
                 href="/services"
                 className="mt-5 inline-block rounded-lg bg-[#1765D1] px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
@@ -300,11 +276,15 @@ export default function CustomerDashboard() {
 
                 <tbody className="divide-y divide-slate-100">
                   {appointments.map((appointment) => (
-                    <tr key={appointment._id} className="hover:bg-slate-50/70">
+                    <tr
+                      key={appointment._id}
+                      className="hover:bg-slate-50/70"
+                    >
                       <td className="px-6 py-5">
                         <p className="font-semibold text-slate-800">
                           {appointment.serviceId?.name || "Salon Service"}
                         </p>
+
                         <p className="mt-1 text-xs text-slate-500">
                           {appointment.serviceId?.category || "Appointment"}
                         </p>
@@ -314,6 +294,7 @@ export default function CustomerDashboard() {
                         <p className="font-medium text-slate-700">
                           {formatDate(appointment.appointmentDate)}
                         </p>
+
                         <p className="mt-1 text-xs text-slate-500">
                           {appointment.timeSlot}
                         </p>
@@ -341,10 +322,14 @@ export default function CustomerDashboard() {
                             className="inline-flex items-center gap-1.5 font-medium text-red-600 hover:text-red-700 disabled:opacity-50"
                           >
                             {cancelling === appointment._id ? (
-                              <Loader2 size={15} className="animate-spin" />
+                              <Loader2
+                                size={15}
+                                className="animate-spin"
+                              />
                             ) : (
                               <XCircle size={15} />
                             )}
+
                             Cancel
                           </button>
                         ) : (
@@ -366,12 +351,15 @@ export default function CustomerDashboard() {
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-blue-600">
               <UserRound size={21} />
             </div>
+
             <div className="min-w-0 flex-1">
               <h3 className="font-bold text-slate-900">Your Account</h3>
+
               <p className="truncate text-sm text-slate-500">
                 {customer?.email}
               </p>
             </div>
+
             <Link
               href="/profile"
               className="text-sm font-semibold text-blue-600 hover:text-blue-700"
@@ -407,8 +395,12 @@ function StatCard({
     <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-slate-500">{title}</p>
-        <div className={`rounded-xl p-2.5 ${colors[color]}`}>{icon}</div>
+
+        <div className={`rounded-xl p-2.5 ${colors[color]}`}>
+          {icon}
+        </div>
       </div>
+
       <p className="mt-4 text-2xl font-bold text-slate-900">{value}</p>
     </div>
   );

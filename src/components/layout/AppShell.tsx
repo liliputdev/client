@@ -6,18 +6,14 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 
 export default function AppShell({
-  children,
+  children
 }: {
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-
-  const isAuthPage =
-    pathname === "/signin" || pathname === "/signup";
-
   const isAdminPage = pathname.startsWith("/admin");
 
-  if (isAuthPage || isAdminPage) {
+  if (isAdminPage) {
     return <>{children}</>;
   }
 
