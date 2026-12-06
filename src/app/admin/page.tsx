@@ -262,7 +262,7 @@ export default function AdminPage() {
             onClick={() => router.push("/")}
             className="text-2xl font-extrabold tracking-tight text-[#1765d1]"
           >
-            Salonbook
+            SalonBook
           </button>
 
           <div className="flex items-center gap-4">
