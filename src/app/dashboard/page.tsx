@@ -48,6 +48,7 @@ export default function CustomerDashboard() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState<string | null>(null);
+  const [paying, setPaying] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   const loadDashboard = useCallback(async () => {
@@ -104,6 +105,37 @@ export default function CustomerDashboard() {
       setCancelling(null);
     }
   };
+
+  const handlePayment = async (appointmentId: string) => {
+  try {
+    setPaying(appointmentId);
+
+    const response = await api.post(
+      "/api/payments/checkout-session",
+      { appointmentId }
+    );
+
+    const checkoutUrl = response.data?.checkoutUrl;
+
+    if (
+  !checkoutUrl ||
+  typeof checkoutUrl !== "string" ||
+  !checkoutUrl.startsWith("https://")
+) {
+  throw new Error("A valid Stripe checkout URL was not returned.");
+}
+
+    window.location.assign(checkoutUrl);
+  } catch (err: any) {
+    alert(
+      err.response?.data?.message ||
+        err.message ||
+        "Unable to start payment. Please try again."
+    );
+
+    setPaying(null);
+  }
+};
 
   const pendingCount = appointments.filter(
     (item) => item.status === "pending"
@@ -315,29 +347,45 @@ export default function CustomerDashboard() {
                       </td>
 
                       <td className="px-6 py-5 text-right">
-                        {appointment.status === "pending" ? (
-                          <button
-                            onClick={() => handleCancel(appointment._id)}
-                            disabled={cancelling === appointment._id}
-                            className="inline-flex items-center gap-1.5 font-medium text-red-600 hover:text-red-700 disabled:opacity-50"
-                          >
-                            {cancelling === appointment._id ? (
-                              <Loader2
-                                size={15}
-                                className="animate-spin"
-                              />
-                            ) : (
-                              <XCircle size={15} />
-                            )}
-
-                            Cancel
-                          </button>
-                        ) : (
-                          <span className="text-xs text-slate-400">
-                            No action
-                          </span>
-                        )}
-                      </td>
+  {appointment.status === "pending" ? (
+    <button
+      onClick={() => handleCancel(appointment._id)}
+      disabled={cancelling === appointment._id}
+      className="inline-flex items-center gap-1.5 font-medium text-red-600 hover:text-red-700 disabled:opacity-50"
+    >
+      {cancelling === appointment._id ? (
+        <Loader2 size={15} className="animate-spin" />
+      ) : (
+        <XCircle size={15} />
+      )}
+      Cancel
+    </button>
+  ) : appointment.status === "confirmed" &&
+    appointment.paymentStatus === "unpaid" ? (
+    <button
+      onClick={() => handlePayment(appointment._id)}
+      disabled={paying === appointment._id}
+      className="rounded-lg bg-[#1765D1] px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+    >
+      {paying === appointment._id ? (
+        <span className="inline-flex items-center gap-2">
+          <Loader2 size={14} className="animate-spin" />
+          Processing...
+        </span>
+      ) : (
+        "Pay Now"
+      )}
+    </button>
+  ) : appointment.paymentStatus === "paid" ? (
+    <span className="font-semibold text-green-600">
+      Paid
+    </span>
+  ) : (
+    <span className="text-xs text-slate-400">
+      No action
+    </span>
+  )}
+</td>
                     </tr>
                   ))}
                 </tbody>

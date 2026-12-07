@@ -9,6 +9,22 @@ import api from "@/lib/api";
 import { Scissors, Loader2 } from "lucide-react";
 
 export default function SignInPage() {
+  const handleGoogleSignIn = async () => {
+  setError("");
+  setLoading(true);
+
+  try {
+    await signIn.social({
+      provider: "google",
+      callbackURL: "http://localhost:3000/dashboard",
+    });
+  } catch (err) {
+    console.error("Google sign-in error:", err);
+    setError("Unable to sign in with Google. Please try again.");
+    setLoading(false);
+  }
+};
+
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -112,6 +128,21 @@ export default function SignInPage() {
             {loading ? "Signing In..." : "Sign In"}
           </button>
         </form>
+        <div className="my-6 flex items-center gap-3">
+  <div className="h-px flex-1 bg-slate-200" />
+  <span className="text-xs font-medium text-slate-400">OR</span>
+  <div className="h-px flex-1 bg-slate-200" />
+</div>
+
+<button
+  type="button"
+  onClick={handleGoogleSignIn}
+  disabled={loading}
+  className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+>
+  <span className="text-xl font-bold text-[#4285F4]">G</span>
+  Continue with Google
+</button>
 
         <p className="mt-7 text-center text-sm text-slate-500">
           Don't have an account?{" "}
