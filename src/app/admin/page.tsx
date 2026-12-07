@@ -1,6 +1,7 @@
 
 "use client";
 
+import AdminNavigation from "@/components/layout/AdminNavigation";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -281,6 +282,7 @@ export default function AdminPage() {
       </header>
 
       <div className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
+        <AdminNavigation />
         <div className="mb-8">
           <div className="flex items-center gap-2 text-sm font-medium text-[#1765d1]">
             <LayoutDashboard size={17} />
@@ -346,7 +348,7 @@ export default function AdminPage() {
           ))}
         </section>
 
-        <section className="mt-10">
+        <section id="services" className="mt-10">
           <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-2xl font-bold">Manage Services</h2>
