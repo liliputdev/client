@@ -329,12 +329,12 @@ export default function AdminPage() {
         <div className="min-w-0 flex-1">
           {/* Header */}
           <header className="border-b border-gray-100 bg-white">
-            <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+            <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 lg:px-8">
               <button
                 onClick={() => router.push("/")}
                 className="text-2xl font-extrabold tracking-tight text-[#1765d1]"
               >
-                SalonBook
+                Admin Control Panel
               </button>
 
               <div className="flex items-center gap-4">
