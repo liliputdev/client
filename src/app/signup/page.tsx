@@ -12,11 +12,11 @@ export default function SignUpPage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Password must contain uppercase, lowercase, and a number.
   const validatePassword = (password: string) => {
     return (
       password.length >= 8 &&
@@ -26,9 +26,18 @@ export default function SignUpPage() {
     );
   };
 
+  const validatePhoneNumber = (phone: string) => {
+    return /^\+?[0-9\s()-]{7,20}$/.test(phone.trim());
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
+
+    if (!validatePhoneNumber(phoneNumber)) {
+      setError("Please enter a valid phone number.");
+      return;
+    }
 
     if (!validatePassword(password)) {
       setError(
@@ -44,6 +53,7 @@ export default function SignUpPage() {
         name: name.trim(),
         email: email.trim(),
         password,
+        phoneNumber: phoneNumber.trim(),
       });
 
       if (result.error) {
@@ -112,12 +122,29 @@ export default function SignUpPage() {
 
           <div>
             <label className="mb-2 block text-sm font-semibold text-slate-700">
+              Phone Number
+            </label>
+            <input
+              type="tel"
+              required
+              maxLength={20}
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+              placeholder="+880 1XXXXXXXXX"
+              autoComplete="tel"
+              className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1765D1] focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-slate-700">
               Password
             </label>
             <input
               type="password"
               required
               minLength={8}
+              maxLength={128}
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
