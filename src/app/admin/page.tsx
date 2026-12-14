@@ -69,6 +69,8 @@ export default function AdminPage() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [search, setSearch] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imageError, setImageError] = useState("");
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -109,6 +111,69 @@ export default function AdminPage() {
     setEditingId(null);
     setShowForm(false);
   };
+
+
+
+  const handleImageUpload = async (
+  event: React.ChangeEvent<HTMLInputElement>
+) => {
+  const file = event.target.files?.[0];
+
+  if (!file) return;
+
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+  if (!allowedTypes.includes(file.type)) {
+    setImageError("Only JPG, PNG, and WebP images are allowed.");
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    setImageError("Image size must be less than 5 MB.");
+    event.target.value = "";
+    return;
+  }
+
+  try {
+    setUploadingImage(true);
+    setImageError("");
+    setError("");
+
+    const formData = new FormData();
+    formData.append("image", file);
+
+    const apiBaseUrl =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
+    const response = await fetch(
+      `${apiBaseUrl}/api/uploads/image`,
+      {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success || !result.image?.url) {
+      throw new Error(result.message || "Image upload failed.");
+    }
+
+    setForm((previous) => ({
+      ...previous,
+      image: result.image.url,
+    }));
+  } catch (err) {
+    setImageError(
+      err instanceof Error ? err.message : "Image upload failed."
+    );
+  } finally {
+    setUploadingImage(false);
+    event.target.value = "";
+  }
+};
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -446,18 +511,64 @@ export default function AdminPage() {
                   />
                 </label>
 
-                <label className="text-sm font-semibold md:col-span-2">
-                  Image URL
-                  <input
-                    type="url"
-                    value={form.image}
-                    onChange={(e) =>
-                      setForm({ ...form, image: e.target.value })
-                    }
-                    className="mt-2 w-full rounded-lg border border-gray-200 px-4 py-3 font-normal outline-none focus:border-[#1765d1]"
-                    placeholder="https://example.com/image.jpg"
-                  />
-                </label>
+                <div className="md:col-span-2">
+  <label className="text-sm font-semibold">
+    Service Image
+  </label>
+
+  <input
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    onChange={handleImageUpload}
+    disabled={uploadingImage}
+    className="mt-2 block w-full rounded-lg border border-gray-200 px-4 py-3 text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-[#1765d1] file:px-4 file:py-2 file:font-semibold file:text-white disabled:opacity-60"
+  />
+
+  <p className="mt-2 text-xs text-gray-500">
+    JPG, PNG or WebP. Maximum size: 5 MB.
+  </p>
+
+  {uploadingImage && (
+    <p className="mt-3 flex items-center gap-2 text-sm text-[#1765d1]">
+      <Loader2 size={16} className="animate-spin" />
+      Uploading image to ImgBB...
+    </p>
+  )}
+
+  {imageError && (
+    <p className="mt-3 text-sm text-red-600">
+      {imageError}
+    </p>
+  )}
+
+  {form.image && (
+    <div className="mt-4">
+      <p className="mb-2 text-sm font-medium text-green-700">
+        Image uploaded successfully
+      </p>
+
+      <img
+        src={form.image}
+        alt="Service preview"
+        className="h-40 w-56 rounded-lg border border-gray-200 object-cover"
+      />
+
+      <button
+        type="button"
+        onClick={() => {
+          setForm((previous) => ({
+            ...previous,
+            image: "",
+          }));
+          setImageError("");
+        }}
+        className="mt-2 block text-sm text-red-600 hover:underline"
+      >
+        Remove image
+      </button>
+    </div>
+  )}
+</div>
 
                 <label className="text-sm font-semibold md:col-span-2">
                   Description *
@@ -477,7 +588,7 @@ export default function AdminPage() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || uploadingImage}
                   className="flex items-center gap-2 rounded-lg bg-[#1765d1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1559bd] disabled:opacity-60"
                 >
                   {saving && <Loader2 size={16} className="animate-spin" />}
