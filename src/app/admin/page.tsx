@@ -320,35 +320,44 @@ export default function AdminPage() {
     },
   ];
 
+  
   return (
     <main className="min-h-screen bg-[#f5f8ff] text-[#172b4d]">
-      <header className="border-b border-gray-100 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-          <button
-            onClick={() => router.push("/")}
-            className="text-2xl font-extrabold tracking-tight text-[#1765d1]"
-          >
-            SalonBook
-          </button>
-
-          <div className="flex items-center gap-4">
-            <span className="hidden rounded-full bg-[#f1f6ff] px-4 py-2 text-sm font-semibold text-[#1765d1] sm:inline-block">
-              Administrator
-            </span>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold transition hover:bg-gray-50"
-            >
-              <LogOut size={16} />
-              Logout
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
+      <div className="flex min-h-screen">
         <AdminNavigation />
-        <div className="mb-8">
+
+        <div className="min-w-0 flex-1">
+          {/* Header */}
+          <header className="border-b border-gray-100 bg-white">
+            <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+              <button
+                onClick={() => router.push("/")}
+                className="text-2xl font-extrabold tracking-tight text-[#1765d1]"
+              >
+                SalonBook
+              </button>
+
+              <div className="flex items-center gap-4">
+                <span className="hidden rounded-full bg-[#f1f6ff] px-4 py-2 text-sm font-semibold text-[#1765d1] sm:inline-block">
+                  Administrator
+                </span>
+
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold transition hover:bg-gray-50"
+                >
+                  <LogOut size={16} />
+                  Logout
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Dashboard Content */}
+          <div className="px-5 py-8 lg:px-8">
+            <div className="mx-auto max-w-7xl">
+              <div className="mb-8">
+
           <div className="flex items-center gap-2 text-sm font-medium text-[#1765d1]">
             <LayoutDashboard size={17} />
             Admin Panel
@@ -715,7 +724,10 @@ export default function AdminPage() {
               </div>
             )}
           </div>
-        </section>
+                </section>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   );
