@@ -16,9 +16,27 @@ export default function SignUpPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Password must contain uppercase, lowercase, and a number.
+  const validatePassword = (password: string) => {
+    return (
+      password.length >= 8 &&
+      /[A-Z]/.test(password) &&
+      /[a-z]/.test(password) &&
+      /[0-9]/.test(password)
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
+
+    if (!validatePassword(password)) {
+      setError(
+        "Password must be at least 8 characters and contain uppercase, lowercase, and a number."
+      );
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -100,11 +118,15 @@ export default function SignUpPage() {
               type="password"
               required
               minLength={8}
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 8 characters"
               className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1765D1] focus:ring-2 focus:ring-blue-100"
             />
+            <p className="mt-2 text-xs text-slate-500">
+              Use at least 8 characters, including uppercase, lowercase, and a number.
+            </p>
           </div>
 
           {error && (
