@@ -16,7 +16,7 @@ export default function SignInPage() {
   try {
     await signIn.social({
       provider: "google",
-      callbackURL: "http://localhost:3000/dashboard",
+      callbackURL: `${window.location.origin}/dashboard`,
     });
   } catch (err) {
     console.error("Google sign-in error:", err);
