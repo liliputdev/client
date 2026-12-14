@@ -7,18 +7,19 @@ export const authClient = createAuthClient({
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000",
 
   plugins: [
-    inferAdditionalFields({
-      user: {
-        role: {
-          type: "string",
-        },
-        phoneNumber: {
-          type: "string",
-          required: false,
-        },
+  inferAdditionalFields({
+    user: {
+      role: {
+        type: "string",
+        required: false,
       },
-    }),
-  ],
+      phoneNumber: {
+        type: "string",
+        required: false,
+      },
+    },
+  }),
+],
 
   fetchOptions: {
     credentials: "include",
