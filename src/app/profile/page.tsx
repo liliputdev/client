@@ -203,7 +203,7 @@ export default function ProfilePage() {
       <header className="border-b border-slate-100 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
           <Link href="/" className="text-2xl font-bold text-[#1765D1]">
-            SalonBook
+             Personal account information
           </Link>
 
           <div className="flex items-center gap-5 text-sm font-medium">
@@ -211,7 +211,7 @@ export default function ProfilePage() {
               href={profile?.role === "admin" ? "/admin" : "/dashboard"}
               className="text-slate-600 hover:text-blue-600"
             >
-              Dashboard
+              Go to Dashboard
             </Link>
 
             <button
